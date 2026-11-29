@@ -108,13 +108,31 @@ body.short .hint, body.short .actions { margin-top: 0; }
 .chip { position: absolute; left: 8px; top: 8px; background: rgba(13,16,19,.78); color: #fff; font: 600 1.25rem/1 var(--cond); padding: 6px 9px; border-radius: 6px; pointer-events: none; font-variant-numeric: tabular-nums; }
 .transport { display: grid; grid-template-columns: auto auto 1fr auto auto; gap: 6px; align-items: center; margin-top: 8px; }
 .transport .btn { min-height: 44px; min-width: 44px; padding: 0 10px; }
-.transport input[type=range] { width: 100%; min-width: 0; accent-color: var(--blue); height: 44px; }
+.transport input[type=range] { width: 100%; min-width: 0; accent-color: var(--blue); height: 44px;
+  /* thin strip under the slider: the part of the video that will be tracked */
+  background: linear-gradient(to right, transparent calc(10px + (100% - 20px) * var(--ra, 0)), var(--blue) calc(10px + (100% - 20px) * var(--ra, 0)), var(--blue) calc(10px + (100% - 20px) * var(--rb, 1)), transparent calc(10px + (100% - 20px) * var(--rb, 1))) no-repeat center bottom 4px / 0 0; grid-column: 3; grid-row: 1; }
+.rangebar { grid-column: 3; grid-row: 1; align-self: end; height: 4px; margin: 0 10px 3px; border-radius: 2px; pointer-events: none;
+  background: linear-gradient(to right, var(--line) calc(100% * var(--ra, 0)), var(--blue) calc(100% * var(--ra, 0)), var(--blue) calc(100% * var(--rb, 1)), var(--line) calc(100% * var(--rb, 1))); }
 #time { font: 600 1rem/1 var(--cond); font-variant-numeric: tabular-nums; color: var(--muted); min-width: 5.6em; text-align: right; }
 .hint { margin: 10px 0 0; padding: 10px 12px; background: var(--panel); border-left: 4px solid var(--blue); border-radius: 0 8px 8px 0; max-width: none; }
 .hint.warn { border-left-color: var(--yellow); }
 .trim p { margin: 0 0 8px; }
+.range { margin-top: 6px; gap: 6px; flex-wrap: nowrap; }
+.range span { flex: 1 1 0; min-width: 0; font: 600 1rem/1.2 var(--cond); font-variant-numeric: tabular-nums; }
+.range .btn.sm { padding: 0 10px; }
+body.short .range { margin-top: 0; }
+/* svh = height with the phone browser's bars showing, so the buttons under the video are never pushed out */
+@supports (height: 1svh) {
+  body.narrow #stage { --vh: 54svh; }
+  body.narrow[data-mode="done"] #stage { --vh: 34svh; }
+  body.short #stage { --vh: calc(100svh - var(--top-h, 62px) - 92px); }
+}
+@media (max-height: 700px) { body.narrow #stage { --vh: 46vh; } }
+@supports (height: 1svh) { @media (max-height: 700px) { body.narrow #stage { --vh: 46svh; } } }
 .actions { margin-top: 10px; }
-.actions .btn.primary { flex: 1 1 auto; }
+.actions { flex-wrap: nowrap; }
+.actions .btn { line-height: 1.05; text-align: center; flex: 0 0 auto; }
+.actions .btn.primary { flex: 1 1 0; min-width: 0; }
 .side-col { display: flex; flex-direction: column; gap: 16px; }
 .side-col #results { order: -1; }
 .stage-wrap { scroll-margin-top: calc(env(safe-area-inset-top, 0px) + 64px); }
@@ -243,8 +261,15 @@ details .fields { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 
           <button class="btn" id="play" aria-label="Riproduci o metti in pausa">▶</button>
           <button class="btn" id="back" aria-label="Fotogramma precedente">‹</button>
           <input type="range" id="seek" min="0" max="1" step="0.01" value="0" aria-label="Posizione nel video">
+          <i class="rangebar" aria-hidden="true"></i>
           <button class="btn" id="fwd" aria-label="Fotogramma successivo">›</button>
           <span id="time">0:00,0</span>
+        </div>
+        <div class="range row" id="trimrow">
+          <span id="trimtxt">Tracking da 0:00,0</span>
+          <button class="btn sm" id="trim-a">Inizia qui</button>
+          <button class="btn sm" id="trim-b">Finisci qui</button>
+          <button class="btn sm ghost" id="trim-reset" aria-label="Torna a tutto il video" hidden>Tutto</button>
         </div>
         <p class="hint" id="hint" role="status"></p>
         <div class="row actions">
@@ -262,11 +287,11 @@ details .fields { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 
             <div class="field"><label for="kg">Carico (kg)</label><input id="kg" type="number" inputmode="decimal" min="0" step="0.5" placeholder="–"></div>
             <div class="field"><label for="plate">Disco (mm)</label><input id="plate" type="number" inputmode="numeric" min="100" max="600" step="1" value="450"></div>
           </div>
-          <div class="trim" id="trimrow">
-            <p class="small muted" id="trimtxt">Analizza tutto il video.</p>
+          <div class="trim">
+            
             <div class="row">
-              <button class="btn sm" id="trim-a">Inizia da qui</button>
-              <button class="btn sm" id="trim-b">Finisci qui</button>
+              
+              
               <label class="btn sm ghost" for="file" tabindex="0">Carica un altro video</label>
             </div>
           </div>
@@ -863,8 +888,8 @@ function layout() {
   document.documentElement.style.setProperty('--top-h', document.querySelector('.top').offsetHeight + 'px');
   const short = wide && window.innerHeight < 560;
   document.body.classList.toggle('short', short);
-  const col = document.querySelector(short ? '.side-col' : '.stage-col'), hint = $('hint'), act = document.querySelector('.actions');
-  if (hint.parentNode !== col) { if (short) col.prepend(hint, act); else col.append(hint, act); }
+  const col = document.querySelector(short ? '.side-col' : '.stage-col'), hint = $('hint'), trim = $('trimrow'), act = document.querySelector('.actions');
+  if (hint.parentNode !== col) { if (short) col.prepend(hint, trim, act); else col.append(trim, hint, act); }
 }
 window.addEventListener('resize', () => { layout(); resizeOverlay(); });
 if (window.ResizeObserver) new ResizeObserver(resizeOverlay).observe($('stage'));
@@ -977,7 +1002,7 @@ function updateHint() {
     else if (S.circle && S.circle.weak) setHint('Non riconosco bene il bordo: trascina i punti sul bordo del disco o aggiungine un terzo.', true);
     else if (S.circle && S.pts.length === 2) setHint('Cerchio trovato' + (S.calFrac < 0.75 ? ' (disco visibile in parte)' : '') + '. Se non combacia con il bordo, trascina i punti o tocca un terzo punto. Poi avvia il tracking.');
     else if (S.circle) setHint('Cerchio per tre punti. Trascinali per correggere, poi avvia il tracking.');
-  } else if (S.mode === 'tracking') setHint('Seguo il disco… puoi fermare quando la serie è finita.');
+  } else if (S.mode === 'tracking') setHint('Seguo il disco da ' + fmtTime(S.trimA) + '… puoi fermare quando la serie è finita.');
   else if (S.mode === 'done') setHint(S.res && S.res.reps.length ? 'Tocca una ripetizione nella tabella per rivederla con la traiettoria.' : 'Nessuna ripetizione trovata in questo tratto.', !(S.res && S.res.reps.length));
 }
 function setMode(m) {
@@ -986,7 +1011,7 @@ function setMode(m) {
   if (m !== 'tracking' && S.wake) { try { S.wake.release().catch(() => {}); } catch (e) {} S.wake = null; }
   ov.classList.toggle('calib', m === 'calib');
   $('go').hidden = m === 'tracking'; $('stop').hidden = m !== 'tracking';
-  $('go').textContent = m === 'done' ? 'Ripeti il tracking' : 'Avvia tracking';
+  updateTrimText();
   $('trimrow').hidden = m === 'tracking';
   ['play', 'back', 'fwd', 'seek'].forEach((id) => { $(id).disabled = m === 'tracking'; });
   $('chip').hidden = m === 'empty' || m === 'calib';
@@ -995,10 +1020,16 @@ function setMode(m) {
 }
 function updateTrimText() {
   const d = video.duration || 0, a = S.trimA, b = Math.min(S.trimB, d);
-  $('trimtxt').textContent = a <= 0.01 && b >= d - 0.01 ? 'Analizza tutto il video.' : 'Analizza da ' + fmtTime(a) + ' a ' + fmtTime(b) + '.';
+  const full = a <= 0.01 && b >= d - 0.01;
+  $('trimtxt').textContent = 'Tracking da ' + fmtTime(a) + ' a ' + fmtTime(b);
+  $('trim-reset').hidden = full;
+  $('seek').parentNode.style.setProperty('--ra', String(d ? a / d : 0)); $('seek').parentNode.style.setProperty('--rb', String(d ? b / d : 1));
+  // the main button always says where the tracking starts
+  $('go').textContent = S.mode === 'done' ? 'Ripeti il tracking' + (a > 0.05 ? ' da ' + fmtTime(a) : '') : 'Avvia tracking ' + (a > 0.05 ? 'da ' + fmtTime(a) : 'dall’inizio');
 }
-$('trim-a').onclick = () => { S.trimA = video.currentTime; if (S.trimB <= S.trimA) S.trimB = Infinity; updateTrimText(); };
-$('trim-b').onclick = () => { S.trimB = video.currentTime; if (S.trimB <= S.trimA) S.trimA = 0; updateTrimText(); };
+$('trim-a').onclick = () => { S.trimA = video.currentTime; if (S.trimB <= S.trimA) S.trimB = Infinity; updateTrimText(); toast('Il tracking partirà da ' + fmtTime(S.trimA) + '.'); };
+$('trim-b').onclick = () => { S.trimB = video.currentTime; if (S.trimB <= S.trimA) S.trimA = 0; updateTrimText(); toast('Il tracking si fermerà a ' + fmtTime(S.trimB) + '.'); };
+$('trim-reset').onclick = () => { S.trimA = 0; S.trimB = Infinity; updateTrimText(); };
 
 /* ---------- tracking ---------- */
 let tracker = null, lastT = -1;
