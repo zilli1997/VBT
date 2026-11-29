@@ -1,0 +1,25 @@
+{
+  "name": "Bilanciere VBT",
+  "short_name": "Bilanciere",
+  "lang": "it",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#171b20",
+  "theme_color": "#171b20",
+  "description": "Velocità del bilanciere e stima dell'RPE da un video.",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

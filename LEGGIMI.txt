@@ -1,0 +1,33 @@
+Bilanciere VBT - versione da pubblicare su un proprio spazio web
+================================================================
+
+COME SI PUBBLICA
+1. Carica TUTTI i file di questa cartella nella stessa cartella di uno spazio web
+   che serve pagine statiche (un tuo server, oppure un hosting statico come
+   GitHub Pages). Non serve nessun database e nessun programma lato server.
+2. Usa un indirizzo HTTPS: senza HTTPS l'app funziona lo stesso, ma non si apre
+   senza connessione e il telefono non tiene lo schermo acceso durante il tracking.
+3. Apri l'indirizzo e controlla che la pagina si carichi.
+
+COME SI INSTALLA SUL TELEFONO (da dire a chi la usa)
+- iPhone: apri l'indirizzo in Safari > tasto Condividi > "Aggiungi alla schermata Home".
+- Android: apri l'indirizzo in Chrome > menu (tre puntini) > "Aggiungi a schermata Home"
+  oppure "Installa app".
+Da quel momento si apre dall'icona, a schermo intero, anche senza connessione.
+
+COSA SAPERE
+- I video non vengono caricati da nessuna parte: l'analisi gira sul telefono.
+- Lo storico di ognuno resta sul suo telefono. Chi toglie l'icona o cancella i dati
+  del sito lo perde: "Esporta CSV" nello storico serve da copia.
+- La taratura dell'RPE e' personale: si costruisce dalle serie salvate su quel telefono.
+- Chiunque abbia l'indirizzo puo' usare l'app, ma non vede i dati degli altri.
+
+COME SI AGGIORNA
+Sostituisci i file sul server con quelli nuovi. Alla prima apertura con connessione
+l'app scarica la versione aggiornata; lo storico sui telefoni non viene toccato.
+
+FILE
+index.html             l'app
+sw.js                  copia locale per l'uso senza connessione
+manifest.webmanifest   nome, icona e apertura a schermo intero
+icon-180/192/512.png   icone
